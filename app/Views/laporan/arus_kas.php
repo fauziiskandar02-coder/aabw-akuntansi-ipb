@@ -31,9 +31,9 @@
                             <label>End Date</label>
                             <input type="date" class="form-control" name="tgl_akhir" value="<?= esc($tgl_akhir) ?>">
                         </div>
-                        <div class="col-md-3">
-                            <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Filter / Display</button>
-                            <button type="button" onclick="window.print()" class="btn btn-secondary ml-2"><i class="fas fa-print"></i> Print</button>
+                        <div class="col-md-6">
+                            <button type="submit" class="btn btn-primary mr-2"><i class="fas fa-filter"></i> Filter / Display</button>
+                            <button type="submit" formaction="<?= site_url('laporan/arus-kas/cetak') ?>" formtarget="_blank" class="btn btn-danger"><i class="fas fa-file-pdf"></i> Export PDF</button>
                         </div>
                     </div>
                 </form>

@@ -68,6 +68,7 @@ $routes->get('labarugi/cetak', 'LabaRugi::cetak');
 $routes->match(['GET', 'POST'], 'laporan/perubahan-modal', 'Laporan::perubahanModal');
 $routes->match(['GET', 'POST'], 'laporan/neraca', 'Laporan::neraca');
 $routes->match(['GET', 'POST'], 'laporan/arus-kas', 'Laporan::arusKas');
+$routes->match(['GET', 'POST'], 'laporan/arus-kas/cetak', 'Laporan::cetakArusKas');
 
 // Autentikasi User (Video 17)
 $routes->get('login', 'Auth::login');

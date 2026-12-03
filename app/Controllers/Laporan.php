@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\ModelTransaksi;
 use CodeIgniter\Controller;
+use TCPDF;
 
 class Laporan extends Controller
 {
@@ -117,11 +118,8 @@ class Laporan extends Controller
         return view('laporan/neraca', $data);
     }
 
-    public function arusKas()
+    private function getArusKasData(string $tgl_awal, string $tgl_akhir): array
     {
-        $tgl_awal  = $this->request->getVar('tgl_awal') ?? '';
-        $tgl_akhir = $this->request->getVar('tgl_akhir') ?? '';
-
         $builder = $this->db->table('tbl_nilai');
         $builder->select('tbl_nilai.*, tbl_transaksi.tanggal, tbl_transaksi.deskripsi, tbl_status.status');
         $builder->join('tbl_transaksi', 'tbl_transaksi.id_transaksi = tbl_nilai.id_transaksi');
@@ -154,7 +152,7 @@ class Laporan extends Controller
             }
         }
 
-        $data = [
+        return [
             'tgl_awal'          => $tgl_awal,
             'tgl_akhir'         => $tgl_akhir,
             'operasionalMasuk'  => $operasionalMasuk,
@@ -162,7 +160,39 @@ class Laporan extends Controller
             'investasiMasuk'    => $investasiMasuk,
             'investasiKeluar'   => $investasiKeluar,
         ];
+    }
+
+    public function arusKas()
+    {
+        $tgl_awal  = $this->request->getVar('tgl_awal') ?? '';
+        $tgl_akhir = $this->request->getVar('tgl_akhir') ?? '';
+
+        $data = $this->getArusKasData($tgl_awal, $tgl_akhir);
 
         return view('laporan/arus_kas', $data);
+    }
+
+    public function cetakArusKas()
+    {
+        $tgl_awal  = $this->request->getVar('tgl_awal') ?? '';
+        $tgl_akhir = $this->request->getVar('tgl_akhir') ?? '';
+
+        $data = $this->getArusKasData($tgl_awal, $tgl_akhir);
+        $html = view('laporan/arus_kas_pdf', $data);
+
+        $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
+        $pdf->SetCreator('SIA AABW');
+        $pdf->SetAuthor('AABW Admin');
+        $pdf->SetTitle('Cash Flow Statement Report');
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+        $pdf->SetMargins(15, 15, 15);
+        $pdf->SetAutoPageBreak(true, 15);
+        $pdf->AddPage();
+        $pdf->writeHTML($html, true, false, true, false, '');
+
+        $this->response->setContentType('application/pdf');
+        $pdf->Output('Cash_Flow_Statement.pdf', 'I');
+        exit;
     }
 }
